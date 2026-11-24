@@ -20,8 +20,10 @@ class Settings(BaseSettings):
     ki_anbieter: Literal["vertex", "gemini_api"] = "vertex"
     vertex_region: str = "europe-west3"
     gemini_api_key: SecretStr | None = None
-    # Feste Modellversion statt "-latest"-Alias -> reproduzierbare Ergebnisse (Teil D)
-    ki_modell: str = "gemini-3.1-flash-lite"
+    # Feste Modellversion statt "-latest"-Alias -> reproduzierbare Ergebnisse (Teil D).
+    # gemini-3.5-flash ist (Stand 24.11.2026) das einzige getestete Modell, das Vertex AI in
+    # europe-west3 anbietet (Flash-Lite-Varianten dort: 404).
+    ki_modell: str = "gemini-3.5-flash"
 
     # Grenzen gegen Kostenexplosion und Missbrauch
     max_eingabe_zeichen: int = 1000
@@ -31,9 +33,11 @@ class Settings(BaseSettings):
     max_begruendung_zeichen: int = 300
     ki_timeout_sekunden: float = 10.0
     rate_limit_pro_tag: int = 20
-    # Denk-Budget des Modells. 0 = aus (sonst verbrauchen "Gedanken" das Ausgabe-Limit).
-    # Leer lassen (KI_THINKING_BUDGET=) bei Modellen, die das Abschalten nicht unterstützen.
-    ki_thinking_budget: int | None = 0
+    # "Denken" des Modells begrenzen, sonst verbrauchen Denk-Tokens das Ausgabe-Limit.
+    # Ist KI_THINKING_LEVEL gesetzt (z. B. MINIMAL, für Gemini-3.x-Modelle), gilt diese Einstellung,
+    # sonst das Budget (0 = aus, für Modelle, die das Abschalten erlauben).
+    ki_thinking_level: Literal["MINIMAL", "LOW", "MEDIUM", "HIGH"] | None = None
+    ki_thinking_budget: int = 0
 
 
 settings = Settings()

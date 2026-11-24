@@ -62,7 +62,7 @@ gcloud run deploy stoerungsmelder-backend \
   --source backend \
   --region europe-west3 \
   --service-account stoerungsmelder-backend@PROJEKT_ID.iam.gserviceaccount.com \
-  --set-env-vars GOOGLE_CLOUD_PROJECT=PROJEKT_ID,KI_ANBIETER=vertex,VERTEX_REGION=europe-west3,KI_MODELL=gemini-3.1-flash-lite \
+  --set-env-vars GOOGLE_CLOUD_PROJECT=PROJEKT_ID,KI_ANBIETER=vertex,VERTEX_REGION=europe-west3,KI_MODELL=gemini-3.5-flash \
   --max-instances 2 \
   --allow-unauthenticated
 ```

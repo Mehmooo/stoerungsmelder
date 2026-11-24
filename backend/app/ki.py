@@ -109,11 +109,10 @@ def _get_client() -> genai.Client:
 
 
 def _konfiguration() -> types.GenerateContentConfig:
-    thinking = (
-        types.ThinkingConfig(thinking_budget=settings.ki_thinking_budget)
-        if settings.ki_thinking_budget is not None
-        else None
-    )
+    if settings.ki_thinking_level is not None:
+        thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel(settings.ki_thinking_level))
+    else:
+        thinking = types.ThinkingConfig(thinking_budget=settings.ki_thinking_budget)
     return types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
         temperature=0.0,

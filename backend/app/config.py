@@ -20,7 +20,8 @@ class Settings(BaseSettings):
     ki_anbieter: Literal["vertex", "gemini_api"] = "vertex"
     vertex_region: str = "europe-west3"
     gemini_api_key: SecretStr | None = None
-    ki_modell: str = "gemini-flash-lite-latest"
+    # Feste Modellversion statt "-latest"-Alias -> reproduzierbare Ergebnisse (Teil D)
+    ki_modell: str = "gemini-3.1-flash-lite"
 
     # Grenzen gegen Kostenexplosion und Missbrauch
     max_eingabe_zeichen: int = 1000

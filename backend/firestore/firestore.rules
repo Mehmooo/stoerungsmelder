@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Die App greift nie direkt auf Firestore zu, sondern nur über das eigene Backend.
+// Das Backend nutzt das Admin SDK (Dienstkonto) und ist von diesen Regeln nicht betroffen.
+// Deshalb wird jeder direkte Zugriff von Clients (App, Browser, fremde Skripte) gesperrt.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

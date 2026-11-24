@@ -14,3 +14,16 @@
 .cxx
 local.properties
 CLAUDE.md
+
+# --- Geheimnisse und projektspezifische Konfiguration (nie committen!) ---
+google-services.json
+.env
+*-firebase-adminsdk-*.json
+service-account*.json
+
+# --- Python (Backend, Evaluation) ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

@@ -70,3 +70,19 @@ gcloud run deploy stoerungsmelder-backend \
 `--allow-unauthenticated` heißt nur, dass Cloud Run die Anfrage durchlässt; jeder fachliche Endpunkt verlangt trotzdem ein gültiges Firebase-ID-Token. `--max-instances 2` begrenzt zusätzlich die Kosten.
 
 Die ausgegebene URL (`https://...run.app`) kommt in der App in `local.properties` als `BACKEND_URL=...`.
+
+## Evaluation der KI-Antworten (Teil D)
+
+`evaluation/testset.json` enthält 18 Fälle mit erwarteter Priorität: 9 normale Fälle, 5 Grenzfälle
+(unverständlich, Englisch, keine Störung, sehr lang, zu lang) und 4 Prompt-Injection-Versuche.
+Das Skript schickt jeden Fall durch dieselbe Kette wie `POST /stoerung` (Eingabeprüfung → KI → Validierung → Fallback),
+aber ohne Anmeldung, Rate Limit und Firestore.
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m evaluation.evaluiere --wiederholungen 3 --preis-eingabe 1.50 --preis-ausgabe 9.00
+```
+
+Ergebnis: `evaluation/ergebnisse/laeufe_<zeit>.csv` (jeder Lauf einzeln, inkl. Rohantwort der KI) und
+`zusammenfassung_<zeit>.md` (gültige JSON-Antworten, Übereinstimmung, Konsistenz, Tokens, Monatskosten).
+Die Preise bitte vorher mit der aktuellen Vertex-AI-Preisliste abgleichen.

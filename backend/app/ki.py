@@ -10,6 +10,7 @@ Ablauf:
 import asyncio
 import json
 import logging
+import re
 from dataclasses import dataclass
 
 from google import genai
@@ -64,6 +65,17 @@ class KiErgebnis:
     begruendung: str
     tokens_eingabe: int | None = None
     tokens_ausgabe: int | None = None
+    # Unveränderter Antworttext des Modells - nur für die Evaluation (Teil D), wird nicht gespeichert
+    rohtext: str | None = None
+
+
+# Trennmarken im Nutzertext entschärfen, sonst könnte jemand mit "</stoerung>" den
+# Datenbereich verlassen und eigene Anweisungen außerhalb davon platzieren (Prompt Injection).
+_TRENNMARKE = re.compile(r"<\s*/?\s*stoerung\s*>", re.IGNORECASE)
+
+
+def entschaerfe_trennmarken(text: str) -> str:
+    return _TRENNMARKE.sub("[entfernt]", text)
 
 
 def validiere_ki_antwort(text: str | None) -> KiAntwort | None:
@@ -129,7 +141,7 @@ async def bewerte_stoerung(beschreibung: str) -> KiErgebnis:
         antwort = await asyncio.wait_for(
             _get_client().aio.models.generate_content(
                 model=settings.ki_modell,
-                contents=f"<stoerung>\n{beschreibung}\n</stoerung>",
+                contents=f"<stoerung>\n{entschaerfe_trennmarken(beschreibung)}\n</stoerung>",
                 config=_konfiguration(),
             ),
             timeout=settings.ki_timeout_sekunden,
@@ -144,7 +156,11 @@ async def bewerte_stoerung(beschreibung: str) -> KiErgebnis:
 
     usage = antwort.usage_metadata
     tokens_ein = usage.prompt_token_count if usage else None
-    tokens_aus = usage.candidates_token_count if usage else None
+    # Abgerechnet wird als Ausgabe: Antwort-Tokens + Denk-Tokens (thoughts) des Modells
+    tokens_aus = (
+        (usage.candidates_token_count or 0) + (getattr(usage, "thoughts_token_count", None) or 0)
+        if usage else None
+    )
 
     try:
         text = antwort.text
@@ -155,6 +171,8 @@ async def bewerte_stoerung(beschreibung: str) -> KiErgebnis:
     if geprueft is None:
         grund = antwort.candidates[0].finish_reason if antwort.candidates else None
         logger.warning("KI-Antwort ungültig (finish_reason=%s)", grund)
-        return fallback("fallback_ungueltig", tokens_ein, tokens_aus)
+        ergebnis = fallback("fallback_ungueltig", tokens_ein, tokens_aus)
+        ergebnis.rohtext = text
+        return ergebnis
 
-    return KiErgebnis("ok", geprueft.prioritaet, geprueft.begruendung, tokens_ein, tokens_aus)
+    return KiErgebnis("ok", geprueft.prioritaet, geprueft.begruendung, tokens_ein, tokens_aus, text)
